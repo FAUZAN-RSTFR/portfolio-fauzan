@@ -1,0 +1,110 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-primary: #F4EFEA;
+  --bg-elevated: #ECE5DD;
+  --bg-card: rgba(255, 255, 255, 0.72);
+  --text-primary: #141414;
+  --text-secondary: #6E6A66;
+  --border-subtle: rgba(20, 20, 20, 0.12);
+  --accent-gold: #B68938;
+  --accent-emerald: #10B981;
+}
+
+.dark {
+  --bg-primary: #121212;
+  --bg-elevated: #1A1918;
+  --bg-card: rgba(28, 27, 25, 0.78);
+  --text-primary: #F2EFE9;
+  --text-secondary: #7A7672;
+  --border-subtle: rgba(242, 239, 233, 0.12);
+  --accent-gold: #D4AF37;
+  --accent-emerald: #34D399;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: "Onest", ui-sans-serif, system-ui, sans-serif;
+    transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s ease;
+  }
+
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+  }
+}
+
+/* Subtle paper grain / editorial texture */
+.paper-texture {
+  background-image: radial-gradient(rgba(20, 20, 20, 0.04) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+.dark .paper-texture {
+  background-image: radial-gradient(rgba(242, 239, 233, 0.04) 1px, transparent 0);
+}
+
+/* Custom editorial scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-gold);
+}
+
+/* Spiral Notepad 3D flip animation */
+@keyframes notepadFlipIn {
+  0% {
+    opacity: 0;
+    transform: perspective(600px) rotateX(-75deg) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(600px) rotateX(0deg) translateY(0);
+  }
+}
+
+.notepad-flip-enter {
+  animation: notepadFlipIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transform-origin: top center;
+}
+
+/* Arch Door 3D swing perspective */
+.door-perspective {
+  perspective: 1100px;
+}
+
+.door-leaf {
+  transform-origin: left center;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+}
+
+.group:hover .door-leaf {
+  transform: rotateY(-24deg);
+}
+
+/* Vertical wood/fluted door groove texture */
+.door-grooves {
+  background-image: repeating-linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0.05) 0px,
+    rgba(255, 255, 255, 0.05) 1px,
+    transparent 1px,
+    transparent 14px
+  );
+}
