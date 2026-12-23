@@ -1,42 +1,76 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Check, Copy, MessageSquarePlus, Send, UserCheck } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
+import { supabase } from '../lib/supabase';
 
-const STORAGE_KEY = 'fauzan_editorial_guestbook_v1';
+const formatTimestamp = (isoString) => {
+  if (!isoString) return '';
+  return new Date(isoString).toLocaleString('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+};
 
 export default function ContactSection() {
   const { personalInfo, contactInfo, initialComments } = portfolioData;
   const [copied, setCopied] = useState(false);
 
-  // Direct contact form
+  // Direct contact form (Web3Forms)
   const [form, setForm] = useState({ name: '', email: '', message: '' });
+  const [botcheck, setBotcheck] = useState(false);
+  const [isSending, setIsSending] = useState(false);
   const [formError, setFormError] = useState('');
   const [formSuccess, setFormSuccess] = useState(false);
 
-  // Guestbook comments
-  const [comments, setComments] = useState(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {
-      // ignore storage errors
-    }
-    return initialComments;
-  });
-
+  // Guestbook comments (Supabase)
+  const [comments, setComments] = useState(initialComments);
+  const [isLoadingComments, setIsLoadingComments] = useState(true);
+  const [isSubmittingComment, setIsSubmittingComment] = useState(false);
   const [commentForm, setCommentForm] = useState({ name: '', role: '', message: '' });
   const [commentError, setCommentError] = useState('');
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(comments));
-    } catch {
-      // ignore storage errors
-    }
-  }, [comments]);
+    let ignore = false;
+
+    const loadComments = async () => {
+      if (!supabase) {
+        setComments(initialComments);
+        setIsLoadingComments(false);
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from('guestbook')
+        .select('id, name, role, message, created_at')
+        .order('created_at', { ascending: false });
+
+      if (ignore) return;
+
+      if (!error && Array.isArray(data)) {
+        setComments(
+          data.map((row) => ({
+            id: row.id,
+            name: row.name,
+            role: row.role || 'Visitor',
+            message: row.message,
+            createdAt: formatTimestamp(row.created_at),
+          }))
+        );
+      } else {
+        setComments(initialComments);
+      }
+
+      setIsLoadingComments(false);
+    };
+
+    loadComments();
+    return () => {
+      ignore = true;
+    };
+  }, [initialComments]);
 
   const handleCopyEmail = async () => {
     try {
@@ -48,7 +82,7 @@ export default function ContactSection() {
     setTimeout(() => setCopied(false), 2200);
   };
 
-  const handleSendForm = (e) => {
+  const handleSendForm = async (e) => {
     e.preventDefault();
     const name = form.name.trim();
     const email = form.email.trim();
@@ -64,16 +98,54 @@ export default function ContactSection() {
       return;
     }
 
+    const accessKey = import.meta.env.VITE_WEB3FORMS_KEY;
+    if (!accessKey) {
+      setFormError('Konfigurasi email belum aktif (VITE_WEB3FORMS_KEY belum diatur).');
+      return;
+    }
+
     setFormError('');
-    setFormSuccess(true);
-    setForm({ name: '', email: '', message: '' });
-    setTimeout(() => setFormSuccess(false), 4000);
+    setFormSuccess(false);
+    setIsSending(true);
+
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          access_key: accessKey,
+          subject: `Pesan Baru dari Portofolio: ${name}`,
+          from_name: 'Portfolio Direct Message',
+          name,
+          email,
+          message,
+          botcheck,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setFormSuccess(true);
+        setForm({ name: '', email: '', message: '' });
+        setTimeout(() => setFormSuccess(false), 5000);
+      } else {
+        setFormError(data.message || 'Gagal mengirim pesan. Silakan coba lagi.');
+      }
+    } catch {
+      setFormError('Terjadi kesalahan jaringan. Periksa koneksi Anda dan coba lagi.');
+    } finally {
+      setIsSending(false);
+    }
   };
 
-  const handleAddComment = (e) => {
+  const handleAddComment = async (e) => {
     e.preventDefault();
     const name = commentForm.name.trim();
-    const role = commentForm.role.trim();
+    const role = commentForm.role.trim() || 'Visitor';
     const message = commentForm.message.trim();
 
     if (!name || !message) {
@@ -81,24 +153,40 @@ export default function ContactSection() {
       return;
     }
 
-    const timestamp = new Date().toLocaleString('id-ID', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+    if (message.length > 500) {
+      setCommentError('Komentar maksimal 500 karakter.');
+      return;
+    }
+
+    setCommentError('');
+
+    if (!supabase) {
+      setCommentError('Database komentar belum aktif (VITE_SUPABASE_URL / KEY belum diatur).');
+      return;
+    }
+
+    setIsSubmittingComment(true);
+    const { data, error } = await supabase
+      .from('guestbook')
+      .insert([{ name, role, message }])
+      .select('id, name, role, message, created_at')
+      .single();
+    setIsSubmittingComment(false);
+
+    if (error) {
+      setCommentError('Gagal menyimpan komentar. Coba lagi beberapa saat.');
+      return;
+    }
 
     const newItem = {
-      id: `cmt-${Date.now()}`,
-      name,
-      role: role || 'Visitor',
-      message,
-      createdAt: timestamp,
+      id: data.id,
+      name: data.name,
+      role: data.role || 'Visitor',
+      message: data.message,
+      createdAt: formatTimestamp(data.created_at),
     };
 
     setComments((prev) => [newItem, ...prev]);
-    setCommentError('');
     setCommentForm({ name: '', role: '', message: '' });
   };
 
@@ -161,6 +249,18 @@ export default function ContactSection() {
           noValidate
           className="lg:col-span-6 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 sm:p-8 space-y-5"
         >
+          {/* Honeypot anti-spam (tersembunyi dari pengguna) */}
+          <input
+            type="checkbox"
+            name="botcheck"
+            checked={botcheck}
+            onChange={(e) => setBotcheck(e.target.checked)}
+            className="hidden"
+            style={{ display: 'none' }}
+            tabIndex={-1}
+            autoComplete="off"
+          />
+
           <div className="flex items-center justify-between">
             <h3 className="font-serif font-bold text-2xl sm:text-3xl text-[var(--text-primary)]">
               Direct Message
@@ -177,6 +277,7 @@ export default function ContactSection() {
               </label>
               <input
                 type="text"
+                name="name"
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
                 placeholder="Nama lengkap Anda"
@@ -190,6 +291,7 @@ export default function ContactSection() {
               </label>
               <input
                 type="email"
+                name="email"
                 value={form.email}
                 onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
                 placeholder="email@domain.com"
@@ -203,6 +305,7 @@ export default function ContactSection() {
               Pesan *
             </label>
             <textarea
+              name="message"
               rows={4}
               value={form.message}
               onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
@@ -228,10 +331,11 @@ export default function ContactSection() {
 
           <button
             type="submit"
-            className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[var(--text-primary)] text-[var(--bg-primary)] font-semibold text-sm hover:opacity-90 transition-opacity"
+            disabled={isSending}
+            className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[var(--text-primary)] text-[var(--bg-primary)] font-semibold text-sm hover:opacity-90 transition-opacity disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <Send className="w-4 h-4" />
-            Kirim Pesan
+            {isSending ? 'Mengirim...' : 'Kirim Pesan'}
           </button>
         </form>
 
@@ -285,45 +389,52 @@ export default function ContactSection() {
 
             <button
               type="submit"
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] font-mono text-xs uppercase tracking-wider text-[var(--text-primary)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] transition-colors"
+              disabled={isSubmittingComment}
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] font-mono text-xs uppercase tracking-wider text-[var(--text-primary)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <MessageSquarePlus className="w-3.5 h-3.5" />
-              Kirim Komentar
+              {isSubmittingComment ? 'Menyimpan...' : 'Kirim Komentar'}
             </button>
           </form>
 
           {/* Comments List */}
           <div className="space-y-3 max-h-[360px] overflow-y-auto pr-1">
-            {comments.map((item) => (
-              <article
-                key={item.id}
-                className="p-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-primary)]/70"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className="h-8 w-8 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center font-mono text-xs font-bold text-[var(--accent-gold)]">
-                      {item.name.slice(0, 2).toUpperCase()}
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-1.5 text-sm font-semibold text-[var(--text-primary)]">
-                        <span>{item.name}</span>
-                        <UserCheck className="w-3.5 h-3.5 text-emerald-500" />
+            {isLoadingComments ? (
+              <p className="font-mono text-xs text-[var(--text-secondary)] py-4">
+                Memuat komentar...
+              </p>
+            ) : (
+              comments.map((item) => (
+                <article
+                  key={item.id}
+                  className="p-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-primary)]/70"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <div className="h-8 w-8 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center font-mono text-xs font-bold text-[var(--accent-gold)]">
+                        {item.name.slice(0, 2).toUpperCase()}
                       </div>
-                      <p className="font-mono text-[11px] text-[var(--text-secondary)]">
-                        {item.role}
-                      </p>
+                      <div>
+                        <div className="flex items-center gap-1.5 text-sm font-semibold text-[var(--text-primary)]">
+                          <span>{item.name}</span>
+                          <UserCheck className="w-3.5 h-3.5 text-emerald-500" />
+                        </div>
+                        <p className="font-mono text-[11px] text-[var(--text-secondary)]">
+                          {item.role}
+                        </p>
+                      </div>
                     </div>
+                    <span className="font-mono text-[10px] text-[var(--text-secondary)] shrink-0">
+                      {item.createdAt}
+                    </span>
                   </div>
-                  <span className="font-mono text-[10px] text-[var(--text-secondary)] shrink-0">
-                    {item.createdAt}
-                  </span>
-                </div>
 
-                <p className="mt-2.5 text-sm text-[var(--text-secondary)] leading-relaxed">
-                  {item.message}
-                </p>
-              </article>
-            ))}
+                  <p className="mt-2.5 text-sm text-[var(--text-secondary)] leading-relaxed">
+                    {item.message}
+                  </p>
+                </article>
+              ))
+            )}
           </div>
         </div>
       </div>
