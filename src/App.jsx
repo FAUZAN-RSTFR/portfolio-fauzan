@@ -16,6 +16,7 @@ export default function App() {
   const [abilityModalOpen, setAbilityModalOpen] = useState(false);
   const [projectFilter, setProjectFilter] = useState('All');
   const [currentPage, setCurrentPage] = useState('home'); // 'home' | 'projects' | 'certificates'
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Unified Portal Transition State
   const [portalInfo, setPortalInfo] = useState(null);
@@ -94,6 +95,8 @@ export default function App() {
   };
 
   const handleNavigate = (target, options = {}) => {
+    setIsMobileMenuOpen(false);
+
     if (target === 'projects' || target === 'certificates') {
       const nextFilter = target === 'projects' ? options.filter || 'All' : projectFilter;
       const isAlreadyOnSamePage = currentPage === target && !options.originRect && !options.filter;
@@ -165,10 +168,19 @@ export default function App() {
   return (
     <div className="min-h-screen paper-texture transition-colors duration-300">
       {/* Tactile Pull-Cord Theme Switch */}
-      <PullCordToggle isDark={isDark} onToggle={() => setIsDark((prev) => !prev)} />
+      <PullCordToggle
+        isDark={isDark}
+        onToggle={() => setIsDark((prev) => !prev)}
+        hiddenByMenu={isMobileMenuOpen}
+      />
 
       {/* Header Navigation */}
-      <Navbar currentPage={currentPage} onNavigate={handleNavigate} />
+      <Navbar
+        currentPage={currentPage}
+        onNavigate={handleNavigate}
+        isMenuOpen={isMobileMenuOpen}
+        onMenuOpenChange={setIsMobileMenuOpen}
+      />
 
       {/* Main Content */}
       <main>
