@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
@@ -18,13 +18,21 @@ function FlexibleHangingCord3D({ isDark, swayImpulseRef, pullTargetRef }) {
   const ropeColor = isDark ? '#A3824C' : '#7D5E32';
   const pendulumColor = isDark ? '#D4AF37' : '#8D6239';
 
-  const segGeom = useMemo(() => new THREE.CylinderGeometry(0.036, 0.038, segLength * 1.08, 12), []);
+  const segGeom = useMemo(
+    () => new THREE.CylinderGeometry(0.036, 0.038, segLength * 1.08, 12),
+    []
+  );
+
+  useEffect(() => {
+    return () => {
+      segGeom.dispose();
+    };
+  }, [segGeom]);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.04);
     const t = state.clock.getElapsedTime();
 
-    // Apply cursor hover impulse mostly to lower/mid segments so the rope bends gracefully
     if (swayImpulseRef.current.active) {
       const impZ = swayImpulseRef.current.impulseZ;
       const impX = swayImpulseRef.current.impulseX;
@@ -36,10 +44,8 @@ function FlexibleHangingCord3D({ isDark, swayImpulseRef, pullTargetRef }) {
       swayImpulseRef.current.active = false;
     }
 
-    // Gentle ambient breeze
     const breeze = Math.sin(t * 1.5) * 0.015;
 
-    // Coupled spring-chain physics for flexible, non-stiff rope motion
     let prevAngleZ = 0;
     let prevAngleX = 0;
 
@@ -66,12 +72,10 @@ function FlexibleHangingCord3D({ isDark, swayImpulseRef, pullTargetRef }) {
       prevAngleX = node.angleX;
     }
 
-    // Vertical pull spring
     const pAcc = (pullTargetRef.current - pullState.current.y) * 130 - pullState.current.vel * 11;
     pullState.current.vel += pAcc * dt;
     pullState.current.y += pullState.current.vel * dt;
 
-    // Position each segment sequentially from ceiling anchor
     let curX = 0;
     let curY = pullState.current.y * 0.35;
     let curZ = 0;
@@ -95,7 +99,6 @@ function FlexibleHangingCord3D({ isDark, swayImpulseRef, pullTargetRef }) {
       curZ += dz;
     }
 
-    // Attach pendulum at the bottom end of the flexible chain
     if (pendulumRef.current) {
       const last = chain.current[ROPE_SEGMENTS - 1];
       pendulumRef.current.position.set(curX, curY, curZ);
@@ -124,7 +127,7 @@ function FlexibleHangingCord3D({ isDark, swayImpulseRef, pullTargetRef }) {
         </mesh>
       ))}
 
-      {/* Turned Wood / Bronze Pendulum at End of Rope */}
+      {/* Turned Wood / Bronze Pendulum */}
       <group ref={pendulumRef}>
         <mesh position={[0, -0.06, 0]}>
           <cylinderGeometry args={[0.085, 0.115, 0.15, 20]} />
@@ -151,7 +154,7 @@ function FlexibleHangingCord3D({ isDark, swayImpulseRef, pullTargetRef }) {
   );
 }
 
-export default function PullCordToggle({ isDark, onToggle }) {
+export default function PullCordToggle({ isDark, onToggle, hiddenByMenu = false }) {
   const swayImpulseRef = useRef({ active: false, impulseZ: 0, impulseX: 0 });
   const pullTargetRef = useRef(0);
   const lastX = useRef(null);
@@ -199,21 +202,18 @@ export default function PullCordToggle({ isDark, onToggle }) {
   };
 
   return (
-    <div className="fixed top-0 right-2 sm:right-6 z-50 flex flex-col items-center select-none">
-      <button
-        type="button"
-        onClick={handleClick}
-        onPointerEnter={handlePointerEnter}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
-        aria-label={isDark ? 'Aktifkan Light Mode' : 'Aktifkan Dark Mode'}
-        title={isDark ? 'Klik untuk Light Mode' : 'Klik untuk Dark Mode'}
-        className="w-24 h-40 sm:w-28 sm:h-44 cursor-pointer focus:outline-none"
-      >
+    <div
+      aria-hidden={hiddenByMenu}
+      className={`fixed top-[68px] md:top-[76px] right-2 sm:right-6 z-30 flex flex-col items-center select-none pointer-events-none transition-all duration-300 ${
+        hiddenByMenu ? 'opacity-0 -translate-y-4' : 'opacity-100 translate-y-0'
+      }`}
+    >
+      <div className="relative w-20 h-32 sm:w-24 sm:h-40 pointer-events-none">
         <Canvas
           camera={{ position: [0, 0.1, 4.3], fov: 36 }}
           gl={{ alpha: true, antialias: true }}
           dpr={[1, 2]}
+          className="pointer-events-none"
         >
           <ambientLight intensity={0.75} />
           <directionalLight position={[3, 4, 5]} intensity={1.8} color="#FFF6E5" />
@@ -224,7 +224,19 @@ export default function PullCordToggle({ isDark, onToggle }) {
             pullTargetRef={pullTargetRef}
           />
         </Canvas>
-      </button>
+
+        {/* Area klik hanya di sekitar bandul */}
+        <button
+          type="button"
+          onClick={handleClick}
+          onPointerEnter={handlePointerEnter}
+          onPointerMove={handlePointerMove}
+          onPointerLeave={handlePointerLeave}
+          aria-label={isDark ? 'Aktifkan Light Mode' : 'Aktifkan Dark Mode'}
+          title={isDark ? 'Klik untuk Light Mode' : 'Klik untuk Dark Mode'}
+          className="absolute bottom-3 left-1/2 -translate-x-1/2 w-10 h-14 cursor-pointer pointer-events-auto focus:outline-none"
+        />
+      </div>
 
       <span className="-mt-3 font-mono text-[9px] uppercase tracking-[0.2em] text-[var(--text-secondary)] pointer-events-none">
         {isDark ? 'Light' : 'Dark'}
