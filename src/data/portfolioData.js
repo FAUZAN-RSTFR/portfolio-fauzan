@@ -155,9 +155,9 @@ export const portfolioData = {
         'Merancang antarmuka web yang lebih visual dan ramah pengguna untuk mempercepat penginputan harian pegawai, serta membangun fitur rekapitulasi otomatis yang memungkinkan admin menginput dan mengekspor data kinerja langsung ke Excel.',
       tools: ['HTML', 'CSS', 'JavaScript', 'PHP', 'SDLC Waterfall'],
       images: [
-        '/public/projects/ekinerja/ekinerja-homepage.png',
-        '/public/projects/ekinerja/login.png',
-        '/public/projects/ekinerja/ekinerja.png'
+        '/projects/ekinerja/ekinerja-homepage.png',
+        '/projects/ekinerja/login.png',
+        '/projects/ekinerja/ekinerja.png'
       ],
       liveUrl: 'https://www.ekinerja-sekretariatkpubkt.com',
       repoUrl: 'https://github.com/FAUZAN-RSTFR/SLKP-KPUBukittinggi-main.git',
@@ -176,7 +176,7 @@ export const portfolioData = {
       solution:
         'Merancang arsitektur Cloud Computing dan alur data backend, lalu mendeploy infrastruktur serta layanan aplikasi menggunakan Google CLoud Platform (GCP) dan Firebase agar terintegrasi lancar dengan aplikasi Android.',
       tools: ['Google Cloud Platform (GCP)', 'Firebase', 'Backend', 'Cloud Computing'],
-      image: ['/public/coursemate.png'],
+      image: ['/coursemate.png'],
       liveUrl: 'https://example.com/kinetix-ds',
       repoUrl: 'https://github.com/CourseMate-Capstone-Project',
     },
@@ -195,10 +195,10 @@ export const portfolioData = {
         'Menganalisis kebutuhan pengguna dan merancang struktur basis data dengan pendekatan Modified Waterfall. Membangun aplikasi web terintegrasi menggunakan PHP dan MySQL yang dilengkapi fitur manajemen arsip, pelacakan disposisi, serta rekapitulasi laporan otomatis yang telah melalui tahap pengujian fungsional.',
       tools: ['PHP', 'Laravel', 'MySQL', 'Modified Waterfall'],
       images: [
-        '/public/projects/arsip/arsip-homepage.png',
-        '/public/projects/arsip/arsip-l-login.png',
-        '/public/projects/arsip/arsip-light-dashboard.png',
-        '/public/projects/arsip/arsip-dark-dashboard.png'
+        '/projects/arsip/arsip-homepage.png',
+        '/projects/arsip/arsip-l-login.png',
+        '/projects/arsip/arsip-light-dashboard.png',
+        '/projects/arsip/arsip-dark-dashboard.png'
       ] ,
       liveUrl: 'https://www.arsipsurat.ekinerja-sekretariatkpubkt.com',
       repoUrl: 'https://github.com/FAUZAN-RSTFR/Arsip-KPU-BKT.git',
@@ -215,7 +215,7 @@ export const portfolioData = {
       description:
         'Menyelesaikan program Bangkit Academy specializing in Cloud Computing periode 6 September 2024 - 31 Desember 2024, sebuah akademi teknologi yang dipimpin oleh Google bersama GoTo dan Traveloka.',
       skills: ['Cloud Computing', 'Google Cloud Platform (GCP)', 'Firebase', 'Backend'],
-      image: '/public/projects/certificates/cc-bangkit.png',
+      image: '/projects/certificates/cc-bangkit.png',
     },
     {
       id: 'juara-1-itgt-2022',
@@ -226,7 +226,7 @@ export const portfolioData = {
       description:
         'Meraih Juara 1 bersama IKM ITERA dalam ajang pencarian bakat ITERA Got Talent 2022 yang diselenggarakan oleh Swarnafest ITERA pada 28 September - 3 Desember 2022',
       skills: ['Performing Arts', 'Teamwork', 'Creativity', 'Stage Performance'],
-      image: '/public/projects/certificates/itgt.jpeg',
+      image: '/projects/certificates/itgt.jpeg',
     },
     {
       id: 'magang-kpu-bukittinggi-2024',
@@ -237,7 +237,7 @@ export const portfolioData = {
       description:
         'Menyelesaikan program Magang Kerja di Koimisi Pemilihan Umum (KPU) Kota Bukittinggi pada periode 24 Juli - 30 Agustus 2024 sebagai mahasiswa Institut Teknologi Sumatera.',
       skills: ['Kerja Praktik', 'Administrasi', 'Sistem Informasi', 'Pengembangan Web'],
-      image: '/public/projects/certificates/magang-kpu.jpeg',
+      image: '/projects/certificates/magang-kpu.jpeg',
     },
     {
       id: 'msib-batch-7-dicoding',
@@ -247,7 +247,7 @@ export const portfolioData = {
       credentialId: 'ID Kegiatan: 9575559',
       description: 'Sertifikat kepesertaan atas penyelesaian program Studi Independen Bersertifikat (MSIB) Angkatan 7 di Yayasan Dicoding Indonesia',
       skills: ['Cloud Computing', 'Pengembangan Aplikasi'],
-      image: '/public/projects/certificates/msib.png',
+      image: '/projects/certificates/msib.png',
     },
     {
       id: 'hmif-itera-nawasena-2024',
@@ -257,7 +257,7 @@ export const portfolioData = {
       credentialId: '174/417/SRT/HMIF/I/2024',
       description: 'Sertifikat penghargaan atas pengabdian sebagai Badan Pengurus HMIF ITERA Kabinet Nawasena periode 2023/2024 dengan jabatan Staff Divisi Kewirausahaan.',
       skills: ['Kewirausahaan', 'Organisasi', 'Kolaborasi Tim', 'Manajemen Program'],
-      image: '/public/projects/certificates/sertif-hmif.png',
+      image: '/projects/certificates/sertif-hmif.png',
     },
     {
       id: 'ikm-itera-palito-sangsako-2024',
@@ -267,7 +267,7 @@ export const portfolioData = {
       credentialId: 'B/07.316/IKM-ITERA/II/2024',
       description: 'Sertifikat penghargaan atas pengabdian sebagai Badan Pengurus Harian IKM-ITERA Kabinet Palito Sangsako periode 2023/2024 dengan jabatan Staff Divisi Musik & Vokal.',
       skills: ['Musik', 'Organisasi', 'Kolaborasi Tim', 'Seni Budaya'],
-      image: '/public/projects/certificates/Sertifikat BPH Palito Sangsako 2324.png',
+      image: '/projects/certificates/Sertifikat BPH Palito Sangsako 2324.png',
     },
     {
       id: 'top-5-capstone-bangkit',
@@ -277,7 +277,7 @@ export const portfolioData = {
       credentialId: 'BA24/BEST/XXV-01/C119B4KY1448',
       description: 'Masuk jajaran Top 5 Capstone Teams di Bangkit Capstone Project',
       skills: ['Capstone Project', 'Cloud Computing', 'Team Collaboration', 'Problem Solving'],
-      image: '/public/projects/certificates/top-5-bangkit.png'
+      image: '/projects/certificates/top-5-bangkit.png'
     },
     {
       id: 'top-50-product-track-bangkit',
@@ -287,7 +287,7 @@ export const portfolioData = {
       credentialId: 'BA24/PROD/XXV-01/C119B4KY1448',
       description: 'Terpilih sebagai Top 50 Product Track Teams pada Bangkit Capstone Project mengasah validasi ide, iterasi produk, dan eksekusi teknis bersama tim lintas disiplin untuk menjawab tantangan nyata.',
       skills: ['Product Track', 'Capstone Project', 'Cloud Computing', 'Team Collaboration'],
-      image: '/public/projects/certificates/top-50-bangkit.png'
+      image: '/projects/certificates/top-50-bangkit.png'
     }
   ],
 
